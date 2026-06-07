@@ -1,7 +1,6 @@
 # syntax=docker/dockerfile:1
 #
 # Pearl SPA (React + Vite), served as static files by nginx.
-# See docs/superpowers/specs/2026-06-07-containerize-pearl-design.md §5.2-5.3.
 
 # ── Build ──────────────────────────────────────────────────────────────────
 # Base images pinned by digest for reproducible builds (node:20-slim = 20.20.2).

@@ -4,7 +4,6 @@ Pearl is a local webcam app. These containers give you a reproducible
 `docker compose up` for the real stack — the React SPA (nginx) and the FastAPI +
 scikit-learn screening API — plus a hot-reload dev mode.
 
-> Design + audit rationale: `docs/superpowers/specs/2026-06-07-containerize-pearl-design.md`.
 
 ## Prerequisites
 

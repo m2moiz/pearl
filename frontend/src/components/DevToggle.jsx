@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 // Discreet on-stage control.
-//  • Live  → use Claude 1's real model (default).
+//  • Live  → use the backend's real model (default).
 //  • Anemic / Normal → force a clean canned ending (stage safety) — bypasses the
 //    real model and the device prefill follows the scenario.
 // Collapsed to a tiny dot; click to expand.

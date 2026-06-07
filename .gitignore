@@ -13,3 +13,8 @@
 *.mov
 *.mp4
 .DS_Store
+
+# cloud + internal artifacts — never publish
+.vercel/
+.planning/
+.audit/

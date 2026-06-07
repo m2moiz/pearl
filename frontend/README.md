@@ -24,7 +24,7 @@ uvicorn main:app --reload --port 8000
 ## How it maps to the real system
 
 - `src/api/predict.js` is the **only** thing that talks to "the model". It mirrors
-  Claude 1's signature exactly and falls back to an in-browser mock if the backend
+  the backend's signature exactly and falls back to an in-browser mock if the backend
   is down.
 - `shared/mock_scenarios.json` is the **single source of truth** for the mocked
   camera estimate — read by both the FastAPI mock and the JS fallback.

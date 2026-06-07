@@ -2,7 +2,6 @@
 #
 # Real Pearl screening API (FastAPI + scikit-learn), built with uv.
 # Multi-stage: resolve+install into /opt/venv, then a slim runtime.
-# See docs/superpowers/specs/2026-06-07-containerize-pearl-design.md §5.1.
 
 # ── Builder ────────────────────────────────────────────────────────────────
 # Base images pinned by digest for reproducible builds (tags float). Refresh with:
@@ -30,15 +29,15 @@ WORKDIR /app
 # pyproject, so a stale lock (e.g. a dep declared in pyproject but never locked)
 # silently ships an image missing that dep instead of erroring here.
 COPY pyproject.toml uv.lock ./
-RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-install-project --extra api
+# No BuildKit cache mount: keep this portable to classic builders too (e.g. GCP
+# Cloud Build's default docker builder, which errors on `--mount` "requires BuildKit").
+RUN uv sync --locked --no-install-project --extra api
 
 # Project source. EDITABLE install (uv default) — do NOT add --no-editable:
 # DEFAULT_MODEL resolves via parents[3] -> /app/models only for the editable
 # layout; --no-editable would move the package into site-packages and break it.
 COPY . .
-RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --extra api
+RUN uv sync --locked --extra api
 
 # ── Runtime ────────────────────────────────────────────────────────────────
 FROM python:3.11-slim@sha256:a3ab0b966bc4e91546a033e22093cb840908979487a9fc0e6e38295747e49ac0 AS runtime

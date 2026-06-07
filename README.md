@@ -36,6 +36,7 @@ Pearl estimates hemoglobin from a phone or laptop photo of the inner eyelid — 
 <br/>
 <!-- Assistive LLM + tooling -->
 ![OpenAI](https://img.shields.io/badge/OpenAI-Responses_API-412991?style=flat-square&logo=openai&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?style=flat-square&logo=docker&logoColor=white)
 ![pytest](https://img.shields.io/badge/pytest-8-0a9edc?style=flat-square&logo=pytest&logoColor=white)
 ![jsPDF](https://img.shields.io/badge/jsPDF-report-f08705?style=flat-square)
 
@@ -53,11 +54,13 @@ The brief was elder care. Pearl is aimed at nursing-home and home-care staff —
 
 | | |
 |---|---|
-| 💻 Repo | [github.com/ulasmisirlioglu/pearl](https://github.com/ulasmisirlioglu/pearl) |
+| 💻 Repo | [github.com/m2moiz/pearl](https://github.com/m2moiz/pearl) |
+| 🌐 Live app | **[frontend-six-theta-62.vercel.app](https://frontend-six-theta-62.vercel.app)** |
+| 🩺 API health | [/health on Cloud Run](https://pearl-backend-ls3wvz3h7q-uc.a.run.app/health) |
 | 🎬 Demo video | _add at submission_ |
-| 🩺 Run it | Quick start below — frontend on `:5173`, API on `:8000` |
+| 🩺 Run it | Live link above, or the Docker quick start below (frontend on `:5173`, API on `:8000`) |
 
-There's no public deploy: this is a webcam + camera-permission app, so it's meant to be run locally and pointed at a real face. The frontend ships a dev toggle that forces a canned result, so you can walk the whole flow end to end without a trained model or a willing eyeball.
+**It's deployed:** the React SPA runs on **Vercel** ([frontend-six-theta-62.vercel.app](https://frontend-six-theta-62.vercel.app)) and the FastAPI + scikit-learn screening API runs on **Google Cloud Run** (GCP). It's a webcam + camera-permission app, so the live experience needs a real face in good light — point the camera at the inside of a lower eyelid. The frontend also ships a dev toggle that forces a canned result, so you can walk the whole flow end to end without a willing eyeball.
 
 ---
 
@@ -188,15 +191,64 @@ flowchart TB
 | **Calibration & evaluation** | per-person offset/scale calibration; a cross-source generalization experiment with Bland-Altman residual analysis; Matplotlib report figures |
 | **Model & data hosting** | [Hugging Face Hub](https://huggingface.co/eafish/web-onnx) (matting model); [Eyes-defy-anemia](https://www.kaggle.com/datasets/harsemoz/eyes-defy-anemia), CP-AnemiC, and a Munich set for cross-source training/eval |
 | **Assistive LLM** | [OpenAI](https://platform.openai.com) Responses API — lab-report read-back (base64 PDF input), elder-care action plan with live menu grounding, health Q&A — additive, never in the hemoglobin path |
+| **Packaging** | [Docker](https://www.docker.com) + Compose v2 — a production-style stack (nginx-served SPA + FastAPI/scikit-learn API) and a hot-reload dev override |
 | **Tooling** | uv, pytest, Node 18+, and a headless-Chrome capture harness used to verify the camera UI frame-by-frame |
 
 ---
 
 ## Quick start
 
+### Run with Docker (recommended)
+
+Docker is the supported path. One command brings up the whole stack — the React SPA (served by nginx) and the FastAPI + scikit-learn screening API.
+
+**Prerequisites**
+
+- Docker Desktop, or Docker Engine + Compose v2 (v2.24+ — the dev override uses the `!reset` tag).
+- The trained model at `backend/models/engineered_hb_model.joblib`. It's gitignored, so a fresh clone won't have it — build it from the data pipeline (see [`backend/README.md`](backend/README.md)) or drop a prebuilt copy in. The backend image build **fails loudly** if it's missing.
+- Network access at **build** time: the frontend image downloads ~50 MB of MediaPipe + matting model assets, and the build fails loudly if they don't arrive.
+
+**Run it** — from the repo root:
+
+```bash
+docker compose up --build
+```
+
+When it's up:
+
+- **Frontend:** http://localhost:5173
+- **Backend / API:** http://localhost:8000 (health check at http://localhost:8000/health → `{"status":"ok","model":"..."}` once warm)
+
+The browser talks to the API directly — no proxy. Open the frontend URL in a real browser, allow the camera, and reach the camera step: good light in, green meter, pull the lid.
+
+**Optional OpenAI key.** Core screening works **without** a key — only the LLM extras (lab-report read-back, health Q&A, action plan) need one. The key is passed through from your host shell and is **never** baked into an image:
+
+```bash
+export OPENAI_API_KEY=sk-...     # optional — enables the assistive LLM features
+docker compose up --build
+```
+
+**Dev mode (hot reload).** Layer the dev override on top of the base compose file for a bind-mounted Vite dev server + `uvicorn --reload`:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+```
+
+Dev mode runs the Vite dev server, **not** nginx, so it doesn't exercise the production nginx/MIME/SPA-fallback config — validate that path via the prod `docker compose up`.
+
+**Stop:**
+
+```bash
+docker compose down
+```
+
+> Ports are single-sourced from `.env` (`FRONTEND_PORT`, `BACKEND_PORT`); the defaults are `5173` and `8000`. See [`DOCKER.md`](DOCKER.md) for the full container reference, including a run-and-look build verification.
+
+### Alternative: run locally without Docker
+
 You need two terminals. The model and the camera both want to be local.
 
-### Backend (API + model)
+**Backend (API + model)**
 
 ```bash
 cd backend
@@ -207,7 +259,7 @@ cp .env.example .env                # add your own OPENAI_API_KEY for the LLM fe
 
 > The trained model (`models/engineered_hb_model.joblib`) is gitignored. Build it from the data pipeline (`uv run scripts/build_manifest.py` → `build_features.py` → `run_experiments.py`) — see [`backend/README.md`](backend/README.md) for the full datasets-to-model recipe — or drop in a prebuilt one. The frontend's dev toggle lets you demo the flow without it.
 
-### Frontend (camera app)
+**Frontend (camera app)**
 
 ```bash
 cd frontend
@@ -240,7 +292,7 @@ pearl/
     │   ├── api/predict.js       # the contract; renders verdict/refer, derives no rules
     │   ├── components/          # camera capture, Face-ID scan, lighting meter, result card
     │   ├── lib/                 # faceMesh, conjunctiva detector, color analysis
-    │   └── App.jsx              # the chat-driven screening state machine
+    │   └── App.jsx              # the paged-wizard screening flow
     └── ARCHITECTURE.md          # the real / mock / cosmetic honesty map
 ```
 
@@ -257,7 +309,7 @@ pearl/
 | `POST /generate-action-plan` | the model's signals + local menu → a one-month plan (OpenAI) |
 | `POST /ask-health-question` | free-text question → grounded answer (OpenAI) |
 
-It's demo-grade by design: no auth, localhost CORS for the Vite dev server, stateless calibration. The `OPENAI_API_KEY` is read from the server environment and never returned to the client.
+It's demo-grade by design: no auth, CORS open to local origins (the SPA on `localhost` and `127.0.0.1`, any port), stateless calibration. The `OPENAI_API_KEY` is read from the server environment and never returned to the client.
 
 ---
 
@@ -266,6 +318,7 @@ It's demo-grade by design: no auth, localhost CORS for the Vite dev server, stat
 - It's a **screen**, not a test. The output is a referral decision, and the borderline band is where it earns its keep — and where it's least sure.
 - Color screening is sensitive to lighting and to skin tone, which is why the lighting meter and the cross-source evaluation exist, and why the calibration step does. None of that makes it a diagnosis.
 - The conjunctiva is a small, soft-edged region. A bad ROI biases the color and therefore the number, so the box is human-approved every time.
+- The camera needs a secure context: `http://localhost` qualifies, but a raw LAN IP does not — use a tunnel for cross-device demos.
 
 ---
 

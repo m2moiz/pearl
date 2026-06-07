@@ -5,7 +5,7 @@
 // and the report).
 //
 // HYBRID mode:
-//  • "live" (default): call Claude 1's REAL model and render exactly what it sends.
+//  • "live" (default): call the backend's REAL model and render exactly what it sends.
 //  • dev toggle "anemic"/"normal": return a canned result (same shape) for stage safety.
 //  • offline: if the live backend is unreachable, fall back to the canned default.
 //
@@ -80,7 +80,7 @@ export async function predict(image, age, sex, ethnicity, opts = {}) {
     return r
   }
 
-  // Live: Claude 1's real model — render exactly what it returns.
+  // Live: the backend's real model — render exactly what it returns.
   const url = `${apiBase()}/predict`
   try {
     const body = { image, age, sex, ethnicity }

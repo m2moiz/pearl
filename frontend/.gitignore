@@ -21,3 +21,4 @@ public/models/
 backend/.venv
 __pycache__/
 *.pyc
+.vercel

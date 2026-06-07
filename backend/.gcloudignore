@@ -1,0 +1,16 @@
+# Controls what `gcloud run deploy --source` uploads to Cloud Build.
+# WITHOUT this file gcloud falls back to .gitignore, which excludes *.joblib —
+# and the Dockerfile build asserts models/engineered_hb_model.joblib exists, so
+# the build would fail. This file deliberately does NOT exclude models/.
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.env
+*.env
+.DS_Store
+data/
+data 2
+report/
+tests/
