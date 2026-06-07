@@ -1,0 +1,28 @@
+# Independent of .gitignore. KEEP: pyproject.toml, uv.lock, src/, api/, models/,
+# README.md (hatchling needs the declared readme).
+
+# secrets — never enter an image
+.env
+*.env
+
+# python build/runtime cruft
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# data & artifacts (large / licensed / not needed at runtime)
+data/
+data 2
+report/
+
+# tests & planning docs (not needed in the serving image)
+tests/
+conftest.py
+PLAN.md
+PLAN 2.md
+
+# os
+.DS_Store

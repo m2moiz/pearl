@@ -1,0 +1,20 @@
+# Independent of .gitignore. Keep src/, scripts/, shared/, public/ (minus the
+# big generated asset dirs below — re-downloaded in-container by postinstall).
+
+node_modules
+dist
+.captures
+
+# the ~50MB gitignored ML assets — excluded so the build context is deterministic
+# and not seeded from host state; postinstall re-downloads them in the image and
+# the Dockerfile asserts they arrived.
+public/mediapipe/
+public/models/
+
+# secrets / local config
+.env
+*.env
+
+# logs & os
+*.log
+.DS_Store

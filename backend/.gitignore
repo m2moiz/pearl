@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environments
+.venv/
+.env
+
+# Data & artifacts (kept out of git; large / licensed)
+data/raw/
+data/processed/
+models/
+*.joblib
+
+# OS
+.DS_Store
+/data

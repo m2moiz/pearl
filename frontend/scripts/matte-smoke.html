@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>matte smoke</title></head><body>
+<script type="module">
+// Loads the SELF-HOSTED RVM model in onnxruntime-web (WASM EP) exactly as lib/rvmMatte.js does,
+// and exercises the full inference plumbing that the vite/ort integration tends to break:
+// session create (wasm), I/O names, a run() with our tensor shapes (incl. downsample_ratio rank-1),
+// pha output dims, and a second frame feeding the recurrent states back. Quality (matte accuracy)
+// is verified separately/visually — this guards the integration, not the model.
+import * as ort from '/ort-dist/ort.bundle.min.mjs'
+ort.env.wasm.numThreads = 1
+
+const result = { ok: false, steps: [] }
+const fail = (msg) => { result.error = msg; window.__smoke = result }
+
+window.__smoke_run = async () => {
+  try {
+    const session = await ort.InferenceSession.create('/models/rvm_mobilenetv3_fp32.onnx', { executionProviders: ['wasm'] })
+    result.steps.push('session-created')
+    result.inputNames = session.inputNames
+    result.outputNames = session.outputNames
+    const need = ['src', 'r1i', 'r2i', 'r3i', 'r4i', 'downsample_ratio']
+    if (!need.every((n) => session.inputNames.includes(n))) return fail('unexpected inputNames: ' + session.inputNames)
+    if (!session.outputNames.includes('pha')) return fail('no pha output')
+
+    // synthetic input (plumbing test — not a real person)
+    const dim = 64
+    const chw = new Float32Array(3 * dim * dim).fill(0.5)
+    const src = new ort.Tensor('float32', chw, [1, 3, dim, dim])
+    const z = () => new ort.Tensor('float32', new Float32Array([0]), [1, 1, 1, 1])
+    const dr = new ort.Tensor('float32', new Float32Array([1.0]), [1])
+
+    let r = await session.run({ src, r1i: z(), r2i: z(), r3i: z(), r4i: z(), downsample_ratio: dr })
+    if (!r.pha || r.pha.dims[2] !== dim || r.pha.dims[3] !== dim) return fail('bad pha dims: ' + (r.pha && r.pha.dims))
+    result.steps.push('frame1-ok')
+
+    // second frame: feed recurrent states back (the path that must not throw)
+    r = await session.run({ src, r1i: r.r1o, r2i: r.r2o, r3i: r.r3o, r4i: r.r4o, downsample_ratio: dr })
+    if (!r.pha) return fail('frame2 produced no pha')
+    result.steps.push('frame2-recurrent-ok')
+
+    result.ok = true
+    window.__smoke = result
+  } catch (e) {
+    fail(String(e?.message || e))
+  }
+}
+window.__smoke_ready = true
+</script></body></html>

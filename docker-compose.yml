@@ -1,0 +1,36 @@
+# Pearl — production-style local stack: real ML backend + nginx-served SPA.
+# Run:   docker compose up --build
+# Ports are single-sourced from pearl/.env (see .env.example). The OpenAI key is
+# passed through from the host shell only — it is never baked into an image.
+
+services:
+  backend:
+    build:
+      context: ./backend
+    image: pearl-backend:latest
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    # Pass-through form (names only): a var is injected ONLY if set in the host
+    # shell; unset vars are omitted, NOT set to "". (The `VAR=${VAR:-}` form would
+    # inject empty strings, and server.py does float(os.environ.get(VAR, default))
+    # — an empty string defeats the default and crashes with float("").)
+    environment:
+      - OPENAI_API_KEY
+      - OPENAI_MODEL
+      - HEAL_DEV_LOG
+      - HEAL_CALIB_DEVICE_WEIGHT
+    # on-failure (not unless-stopped): transient errors recover, but a real
+    # crash-loop stays visible in `docker compose ps`/logs instead of being
+    # silently masked on a demo.
+    restart: on-failure
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # the API origin baked into the SPA bundle; tracks BACKEND_PORT
+        VITE_LOCAL_API_URL: "http://localhost:${BACKEND_PORT:-8000}"
+    image: pearl-frontend:latest
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    restart: on-failure
