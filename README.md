@@ -1,5 +1,11 @@
 <img width="280" height="210" alt="image" src="https://github.com/user-attachments/assets/0cd8616f-20f2-4ba9-a792-7eddd4551ced" />
 
+[![1st Place Overall](https://img.shields.io/badge/🏆%201st%20Place-Overall-FFD700?style=for-the-badge&labelColor=111111)](#)
+[![1st HealthTech Track](https://img.shields.io/badge/🥇%201st-HealthTech%20Track-2DB66E?style=for-the-badge&labelColor=111111)](#)
+[![Prize — Hong Kong](https://img.shields.io/badge/✈️%20Prize-Trip%20to%20Hong%20Kong-E8175D?style=for-the-badge&labelColor=111111)](#)
+
+> ## 🏆 Hackathon Winner
+> **🥇 1st Place — Overall** &nbsp;·&nbsp; **🥇 1st — HealthTech Track** &nbsp;·&nbsp; **✈️ Prize: a trip to Hong Kong**
 
 **A blood test that doesn't draw blood.**
 
@@ -44,7 +50,7 @@ Pearl estimates hemoglobin from a phone or laptop photo of the inner eyelid — 
 
 ## 🏥 Built at a hackathon
 
-> EuroTech · Hong Kong × Munich, 2026. <!-- TODO: confirm exact event name, dates, track, and team name, then delete this comment -->
+> **Team Pearl** · [EuroTech × HKTE Hackathon](https://www.hkengage.gov.hk/en/events/eurotech-x-hkte-hackathon) — Hong Kong Talent Engage × the EuroTech Federation · Munich, **June 6–7, 2026** · **1st Place Overall** and **1st in the HealthTech track** (~1,200 applicants, ~250 finalists, 16 winners), with a prize trip to Hong Kong.
 
 The brief was elder care. Pearl is aimed at nursing-home and home-care staff — the people who look after a lot of older adults and can't justify a finger-prick at every bedside. The thing they can do is point a camera at someone's eye.
 
@@ -55,12 +61,12 @@ The brief was elder care. Pearl is aimed at nursing-home and home-care staff —
 | | |
 |---|---|
 | 💻 Repo | [github.com/m2moiz/pearl](https://github.com/m2moiz/pearl) |
-| 🌐 Live app | **[frontend-six-theta-62.vercel.app](https://frontend-six-theta-62.vercel.app)** |
-| 🩺 API health | [/health on Cloud Run](https://pearl-backend-ls3wvz3h7q-uc.a.run.app/health) |
+| 🏆 Result | **1st Place — Overall & HealthTech Track** · prize: a trip to Hong Kong |
+| 🩺 Run it | Docker quick start below — frontend on `:5173`, API on `:8000` |
 | 🎬 Demo video | _add at submission_ |
 | 🩺 Run it | Live link above, or the Docker quick start below (frontend on `:5173`, API on `:8000`) |
 
-**It's deployed:** the React SPA runs on **Vercel** ([frontend-six-theta-62.vercel.app](https://frontend-six-theta-62.vercel.app)) and the FastAPI + scikit-learn screening API runs on **Google Cloud Run** (GCP). It's a webcam + camera-permission app, so the live experience needs a real face in good light — point the camera at the inside of a lower eyelid. The frontend also ships a dev toggle that forces a canned result, so you can walk the whole flow end to end without a willing eyeball.
+**Deployed for the hackathon** on **Vercel** (the React SPA) and **Google Cloud Run** (the FastAPI + scikit-learn screening API) — the public demo has been taken down after the event, so **run it yourself** with the Docker quick start below. It's a webcam + camera-permission app, so the live experience needs a real face in good light — point the camera at the inside of a lower eyelid. The frontend also ships a dev toggle that forces a canned result, so you can walk the whole flow end to end without a willing eyeball.
 
 ---
 
@@ -118,7 +124,7 @@ Auto-detection **proposes** the conjunctiva box; the caregiver confirms or drags
 
 ### Referral, not diagnosis
 
-Every surface frames the output as "go get this checked," never "you have anemia." The honest version of what this is: a triage filter that's cheaper than the test it points you toward. `frontend/ARCHITECTURE.md` is a line-by-line map of which parts are real model logic, which are mock, and which are cosmetic, so nobody on the team over-claims it in a demo.
+Every surface frames the output as "go get this checked," never "you have anemia." The honest version of what this is: a triage filter that's cheaper than the test it points you toward. [`HONESTY.md`](HONESTY.md) is a plain map of which parts are real model logic, which are mock, and which are cosmetic, so nobody on the team over-claims it in a demo.
 
 ---
 
@@ -293,7 +299,7 @@ pearl/
     │   ├── components/          # camera capture, Face-ID scan, lighting meter, result card
     │   ├── lib/                 # faceMesh, conjunctiva detector, color analysis
     │   └── App.jsx              # the paged-wizard screening flow
-    └── ARCHITECTURE.md          # the real / mock / cosmetic honesty map
+    └── (real / mock / cosmetic honesty map → HONESTY.md at the repo root)
 ```
 
 ---
